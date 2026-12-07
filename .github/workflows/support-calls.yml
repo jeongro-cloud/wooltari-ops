@@ -2,7 +2,7 @@ name: support-calls
 # 기업마당 접수 중 지원사업 · 행사를 받아 support/calls.json 을 갱신한다 — 지원사업 화면의 신규 공고 · 지역별 지도.
 on:
   schedule:
-    - cron: "10 21,0,3,6,9 * * *"   # 한국 06:10 · 09:10 · 12:10 · 15:10 · 18:10
+    - cron: "10 21 */3 * *"   # 3일에 한 번, 한국 06:10 (매달 2 · 5 · 8 … 일)
   workflow_dispatch:
 permissions:
   contents: write
