@@ -418,6 +418,7 @@ body.pub #topOut, body.pub #sideOut{display:none!important}
   <button data-t="plan"><em>🚢</em>납품구성</button>
   <button data-t="ship"><em>📦</em>선적확정</button>
   <button data-t="comp"><em>⚖️</em>수출 규정</button>
+  <button data-t="supp" id="navSupp"><em>🤝</em>지원사업</button>
   <button data-t="rfq" id="navRfq"><em>📥</em>RFQ 양식</button>
   <button data-t="form" id="navForm"><em>📄</em>엑셀 양식</button>
   <button data-t="pmst" id="navPmst" style="display:none"><em>🗃️</em>상품 마스터</button>
@@ -880,7 +881,9 @@ body.pub #topOut, body.pub #sideOut{display:none!important}
     비밀번호는 해시로 저장되며, 금액 열람 권한이 없는 계정에는 서버가 단가 자체를 보내지 않습니다.</p></div></div>
  </div></section>
 
- <section id="form"><div class="wrap">
+ <section id="supp"><iframe src="support/" title="지원사업" style="width:100%;height:calc(100vh - 82px);border:0;display:block"></iframe></section>
+
+<section id="form"><div class="wrap">
   <div class="panel"><h3>엑셀 양식 내려받기</h3>
    <p class="hint">모든 양식은 통합 워크북(EXPORT_OFFER_MASTER.xlsx)의 같은 이름 시트와 동일합니다.
     받으신 파일마다 <b>「작성안내」 시트</b>가 함께 들어 있어 항목별 필수 여부·입력 형식·허용값·예시·설명을 볼 수 있습니다.
@@ -1100,11 +1103,12 @@ const TITLES={dash:["대시보드","전체 품목 현황과 카테고리 분포"
  pmst:["상품 마스터","PRODUCT MASTER 원장 — 규격·단가·상태 관리"],
  marg:["납품구성2","내부용 — 공급가 대비 매입가 마진 분석"],
  mail:["공급안내","제조사 발송 안내 메일 작성"],
- sett:["출납 처리","계산서 발행(수금)과 대금지급(지출) 관리"]};
+ sett:["출납 처리","계산서 발행(수금)과 대금지급(지출) 관리"],
+ supp:["지원사업","지역별 지원사업 · 지원금 · 진행 단계 · 입금 확인 (구성 화면 — 집행 값은 공란)"]};
 
-const TABDEF=[["dash","📊 대시보드"],["cat","🗂️ 카테고리"],["brand","🏷️ 브랜드"],["prod","🗄️ 제품 마스터"],["quote","🧮 견적 산출"],["plan","🚢 납품구성"],["ship","📦 선적확정"],["comp","⚖️ 수출 규정"],["rfq","📥 RFQ 양식"],["form","📄 엑셀 양식"],["pmst","🗃️ 상품 마스터"],["marg","📈 납품구성2"],["mail","📧 공급안내"],["sett","💰 출납 처리"],["acct","👤 회원 관리"]];
+const TABDEF=[["dash","📊 대시보드"],["cat","🗂️ 카테고리"],["brand","🏷️ 브랜드"],["prod","🗄️ 제품 마스터"],["quote","🧮 견적 산출"],["plan","🚢 납품구성"],["ship","📦 선적확정"],["comp","⚖️ 수출 규정"],["supp","🤝 지원사업"],["rfq","📥 RFQ 양식"],["form","📄 엑셀 양식"],["pmst","🗃️ 상품 마스터"],["marg","📈 납품구성2"],["mail","📧 공급안내"],["sett","💰 출납 처리"],["acct","👤 회원 관리"]];
 const MASTER_ONLY=["acct"];
-function myTabs(){ if(!ME) return TABDEF.map(t=>t[0]); if(ME.role==="master") return TABDEF.map(t=>t[0]); return (ME.tabs&&ME.tabs.length)?ME.tabs.filter(function(t){return t!=="acct"}):["dash","cat","brand","quote","plan","comp","rfq","form"]; }
+function myTabs(){ if(!ME) return TABDEF.map(t=>t[0]); if(ME.role==="master") return TABDEF.map(t=>t[0]); return (ME.tabs&&ME.tabs.length)?ME.tabs.filter(function(t){return t!=="acct"}):["dash","cat","brand","quote","plan","comp","supp","rfq","form"]; }
 function canTab(t){ return myTabs().indexOf(t)>=0; }
 function applyTabs(){ const my=myTabs(); $$("#side nav button").forEach(function(b){ b.style.display = my.indexOf(b.dataset.t)>=0 ? "" : "none"; });
  try{ document.querySelectorAll(".mo-badge").forEach(function(b){ b.style.display = isMaster() ? "" : "none"; }); }catch(_){} }

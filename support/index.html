@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>지원사업</title>
+<style>
+:root{
+ --bg:#F3F4F6; --card:#fff; --brd:#E5E7EB; --brd2:#F0F1F3;
+ --tx:#111827; --mut:#6B7280; --mut2:#9CA3AF;
+ --pri:#2563EB; --ok:#059669; --warn:#D97706; --bad:#DC2626; --brand:#F15837;
+ --f:-apple-system,BlinkMacSystemFont,"Segoe UI","Pretendard","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+ --m:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:var(--f);font-size:13.5px;line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+.wrap{padding:16px 22px 40px}
+.note{background:#FFF7ED;border:1px solid #FED7AA;color:#9A3412;border-radius:6px;padding:9px 14px;font-size:12.5px;margin-bottom:14px}
+.tabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px;border-bottom:1px solid var(--brd)}
+.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:8px 12px;cursor:pointer;color:var(--mut);font-size:13px}
+.tabs button.on{color:var(--tx);border-color:var(--pri);font-weight:600}
+.view{display:none}.view.on{display:block}
+.panel{background:var(--card);border:1px solid var(--brd);border-radius:8px;margin-bottom:14px}
+.panel>h3{margin:0;padding:13px 16px 0;font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.panel>h3 small{font-weight:400;color:var(--mut);font-size:12px}
+.panel>.hint{margin:4px 0 0;padding:0 16px;font-size:11.5px;color:var(--mut)}
+.bd{padding:12px 16px 16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.kpi{border:1px solid var(--brd2);border-radius:6px;padding:9px 12px}
+.kpi span{display:block;font-size:11.5px;color:var(--mut)}
+.kpi b{font-size:20px;font-family:var(--m)}
+.big{font-size:30px;font-weight:700;font-family:var(--m);line-height:1.2}
+.lbl{font-size:12px;font-weight:600}
+.lbl.g{color:var(--ok)}.lbl.o{color:#C2410C}
+.bar{height:10px;background:#FFE4C7;border-radius:6px;overflow:hidden;margin:12px 0 4px}
+.bar i{display:block;height:100%;width:0;background:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--mut);font-weight:500;border-bottom:1px solid var(--brd);padding:7px 8px;white-space:nowrap}
+td{border-bottom:1px solid var(--brd2);padding:7px 8px;color:var(--mut2)}
+td.num,th.num{text-align:right;font-family:var(--m)}
+.empty{color:var(--mut2);text-align:center;padding:22px 8px;font-size:12.5px}
+.chip{display:inline-block;border:1px solid var(--brd);border-radius:999px;padding:2px 10px;font-size:12px;color:var(--mut);background:#fff;margin:0 4px 4px 0;cursor:pointer}
+.chip.on{background:var(--tx);color:#fff;border-color:var(--tx)}
+.mapwrap{display:grid;grid-template-columns:300px 1fr 300px;gap:14px;align-items:start}
+.rank td{color:var(--tx)}
+.rank td.d{color:var(--mut2)}
+.rank tr{cursor:pointer}.rank tr:hover td{background:#F9FAFB}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--mut);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-2px;margin-right:4px}
+#map{max-width:460px;margin:0 auto}
+svg path.r{stroke:#C9CED6;stroke-width:.7;cursor:pointer}
+svg path.r:hover{stroke:#111827;stroke-width:1.4}
+.back{background:none;border:1px solid var(--brd);border-radius:5px;padding:2px 10px;cursor:pointer;font-size:12px}
+.steps{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.steps div{border:1px solid var(--brd);border-radius:6px;padding:7px 9px;font-size:12px;color:var(--mut)}
+.steps div b{display:block;color:var(--tx)}
+.btn{border:1px solid var(--brd);background:#fff;border-radius:6px;padding:5px 12px;font-size:12.5px;color:var(--mut2);cursor:not-allowed}
+.yr{display:flex;align-items:flex-end;gap:12px;height:150px;padding:8px 4px 0;border-bottom:1px solid var(--brd)}
+.yr div{flex:1;text-align:center;font-size:11.5px;color:var(--mut)}
+.yr div i{display:block;margin:0 auto 4px;width:60%;height:4px;background:var(--brd);border-radius:3px 3px 0 0}
+.side h4{margin:0 0 6px;font-size:13px}
+.side .blk{border-top:1px solid var(--brd2);padding:8px 0;font-size:12px;color:var(--mut2)}
+@media (max-width:1100px){.mapwrap{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.steps{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="note"><b>구성 화면</b> — Pre-Tari 「지원사업」 탭과 같은 화면 구성입니다. 국내 사업은 실제 집행 결과가 다르므로 사업 · 금액 · 입금 · 진행 단계 등 집행 값은 모두 공란입니다.</div>
+ <div class="tabs" id="tabs">
+  <button data-v="dash" class="on">대시보드</button>
+  <button data-v="list">사업 목록</button>
+  <button data-v="detail">사업 상세</button>
+  <button data-v="pay">입금 확인</button>
+  <button data-v="comp">업체 히스토리</button>
+  <button data-v="agency">기관 · 연락처</button>
+ </div>
+
+ <!-- 대시보드 -->
+ <div class="view on" id="v-dash">
+  <div class="grid2">
+   <div class="panel"><h3><span id="fyTitle">올해 지원금</span> <small>선정 · 진행 · 정산완료 사업 기준</small></h3>
+    <div class="bd">
+     <div class="grid2" style="gap:8px">
+      <div><div class="lbl g">받은 금액</div><div class="big">—</div><div style="font-size:12px;color:var(--mut)">입금 기록 없음</div></div>
+      <div><div class="lbl o">남은 금액</div><div class="big">—</div><div style="font-size:12px;color:var(--mut)">확정 금액 없음</div></div>
+     </div>
+     <div class="bar"><i></i></div><div style="font-size:12px;color:var(--mut)">— 받음</div>
+     <div style="border-top:1px solid var(--brd2);margin-top:12px;padding-top:8px;font-size:12.5px;color:var(--mut)">전년 받은 금액 <b style="color:var(--tx)">—</b> <span style="float:right">올해 확정 전년 대비 —</span></div>
+     <table style="margin-top:8px"><thead><tr><th>사업</th><th class="num">확정</th><th class="num">받음</th><th class="num">남음</th><th class="num">마지막 입금</th></tr></thead>
+      <tbody><tr><td colspan="5" class="empty">등록된 사업이 없습니다</td></tr></tbody></table>
+    </div></div>
+   <div class="panel"><h3>지금 챙길 일 <small>7일 안 마감 — · 승인 대기 — · 검토 중 공고 —</small></h3>
+    <div class="bd">
+     <div id="todoTabs"><span class="chip on" data-k="마감">마감</span><span class="chip" data-k="승인 대기">승인 대기</span><span class="chip" data-k="신규 공고">신규 공고</span><span class="chip" data-k="이번 주">이번 주</span></div>
+     <div class="empty" id="todoEmpty">마감이 가까운 사업이 없습니다</div>
+    </div></div>
+  </div>
+
+  <div class="panel"><h3>사업 현황 <small>연도를 고르면 요약 · 지도 · 순위가 바뀝니다</small>
+    <span style="margin-left:auto" id="years"></span></h3>
+   <div class="bd">
+    <div class="kpis" style="margin-bottom:12px">
+     <div class="kpi"><span>사업 수</span><b>—</b></div><div class="kpi"><span>사업예산 합계</span><b>—</b></div>
+     <div class="kpi"><span>받은 금액</span><b>—</b></div><div class="kpi"><span>남은 금액</span><b>—</b></div>
+    </div>
+    <div class="mapwrap">
+     <div>
+      <div class="lbl" style="margin-bottom:4px"><span id="rankTitle">시도 순위</span> <small style="color:var(--mut);font-weight:400">사업예산 합계 큰 순</small></div>
+      <table class="rank"><thead><tr><th>#</th><th>지역</th><th class="num">예산</th><th class="num">비중</th><th class="num">사업</th><th>수준</th></tr></thead><tbody id="rankBody"></tbody></table>
+     </div>
+     <div>
+      <div style="display:flex;align-items:center;gap:8px"><b id="mapTitle">전국</b><button class="back" id="mapBack" style="display:none">← 전국</button></div>
+      <div id="map" style="width:100%"></div>
+      <div class="legend"><span><i style="background:#F3F4F6;border:1px solid #E5E7EB"></i>사업 없음</span><span><i style="background:#FDDCCB"></i>적게 받는 지역</span><span><i style="background:#F8A57F"></i>보통</span><span><i style="background:#E8683F"></i>보통</span><span><i style="background:#B8401C"></i>많이 받는 지역</span></div>
+      <div style="font-size:11.5px;color:var(--mut);margin-top:4px">색 = 사업예산 합계(4분위). 시도를 누르면 시군구로 내려갑니다. 섬은 제외(제주 제외).</div>
+     </div>
+     <div class="side">
+      <h4 id="sideTitle">지역을 누르면 세부가 나옵니다</h4>
+      <div class="blk"><b style="color:var(--tx)">연도별 사업</b><br>—</div>
+      <div class="blk"><b style="color:var(--tx)">참여업체</b><br>—</div>
+      <div class="blk"><b style="color:var(--tx)">사진</b><br>—</div>
+      <div class="blk"><b style="color:var(--tx)">담당자 연락처</b><br>—</div>
+     </div>
+    </div>
+   </div></div>
+
+  <div class="grid2">
+   <div class="panel"><h3>기관 · 업체별 사업예산</h3><div class="bd"><div class="empty">등록된 사업이 없습니다</div></div></div>
+   <div class="panel"><h3>수출의무 달성 <small>목표 대비 출항분 · 달성률 낮은 순</small></h3><div class="bd"><div class="empty">수출목표가 있는 사업이 없습니다</div></div></div>
+  </div>
+  <div class="panel"><h3>연도별 추이 <small>막대를 누르면 그해 세부</small></h3><div class="bd"><div class="yr" id="yrBars"></div></div></div>
+ </div>
+
+ <!-- 사업 목록 -->
+ <div class="view" id="v-list">
+  <div class="panel"><h3>사업 목록</h3>
+   <div class="bd">
+    <div style="margin-bottom:8px">
+     <span class="chip on">전체</span><span class="chip">검토중</span><span class="chip">신청</span><span class="chip">선정</span><span class="chip">진행</span><span class="chip">정산완료</span><span class="chip">미신청</span><span class="chip">탈락</span>
+    </div>
+    <table><thead><tr><th>연도</th><th>구분</th><th>기관</th><th>업체</th><th>사업명</th><th>상태</th><th>지역</th><th class="num">예산</th><th class="num">받음</th><th class="num">남음</th></tr></thead>
+     <tbody><tr><td colspan="10" class="empty">등록된 사업이 없습니다</td></tr></tbody></table>
+   </div></div>
+ </div>
+
+ <!-- 사업 상세 -->
+ <div class="view" id="v-detail">
+  <div class="panel"><h3>사업명 — <small>연도 · 기관 · 업체</small></h3>
+   <div class="bd">
+    <div style="display:flex;gap:8px;align-items:center;background:#F0F9FF;border:1px solid #E0F2FE;border-radius:6px;padding:8px 12px;margin-bottom:12px">
+     <b style="font-size:12.5px">이 공고, 신청할까요?</b><button class="btn">✓ 신청하기</button><button class="btn">✕ 미신청</button>
+     <span style="font-size:11.5px;color:var(--mut)">미신청은 사유 선택 필수 · 누른 사람 이름 기록</span></div>
+    <div class="kpis" style="grid-template-columns:repeat(3,1fr);margin-bottom:12px">
+     <div class="kpi"><span>사업예산</span><b>—</b></div><div class="kpi"><span>실 송금</span><b>—</b></div><div class="kpi"><span>비용 · 이익 (관리자만)</span><b>—</b></div>
+    </div>
+    <div class="lbl" style="margin-bottom:6px">진행 단계 <small style="color:var(--mut);font-weight:400">신청 · 선정 · 증빙 · 정산 · 입금은 진행 신청 → 승인</small></div>
+    <div class="steps" id="steps"></div>
+   </div></div>
+  <div class="panel"><h3>용역계약 항목 · 증빙 사진</h3><div class="bd">
+   <table><thead><tr><th>항목</th><th>행사방법</th><th class="num">수</th><th class="num">USD</th><th class="num">KRW</th><th>필요 증빙</th><th>사진</th></tr></thead>
+    <tbody><tr><td colspan="7" class="empty">용역계약 항목이 없습니다</td></tr></tbody></table></div></div>
+  <div class="grid2">
+   <div class="panel"><h3>진행 메모 · 조건</h3><div class="bd"><div class="empty">—</div></div></div>
+   <div class="panel"><h3>AI 액션플랜 <small>판단 · 진행 구조 · 추천 제조사 · 받을 금액 · 안내문 초안</small></h3><div class="bd"><div class="empty">공고가 등록되면 분석합니다</div></div></div>
+  </div>
+ </div>
+
+ <!-- 입금 확인 -->
+ <div class="view" id="v-pay">
+  <div class="panel"><h3>입금 확인 <small>확인 필요 — · 남은 합계 —</small></h3>
+   <p class="hint">통장에 들어온 날 · 금액을 적고 [저장]하면 사업의 입금 기록이 되고 대시보드 받은 금액 · 남은 금액이 바뀝니다. 아직 안 들어왔으면 [아직 안 들어옴]으로 미뤄 둡니다.</p>
+   <div class="bd">
+    <table><thead><tr><th>상태</th><th>사업</th><th>기관 · 업체</th><th class="num">확정</th><th class="num">받음</th><th class="num">남음</th><th>마지막 입금</th><th></th></tr></thead>
+     <tbody><tr><td colspan="8" class="empty">확인할 입금이 없습니다</td></tr></tbody></table>
+   </div></div>
+  <div class="panel"><h3>송금 보고 메일 <small>제목 「지원사업 송금 보고」 메일 자동 판독</small></h3><div class="bd"><div class="empty">받은 메일이 없습니다</div></div></div>
+ </div>
+
+ <!-- 업체 히스토리 -->
+ <div class="view" id="v-comp">
+  <div class="panel"><h3>업체 히스토리 <small>업체별 참여 사업 · 연도 · 품목</small></h3><div class="bd">
+   <table><thead><tr><th>업체</th><th>지역</th><th>참여 사업</th><th>최근 연도</th><th>주요 품목</th><th class="num">사업 수</th></tr></thead>
+    <tbody><tr><td colspan="6" class="empty">등록된 업체가 없습니다</td></tr></tbody></table></div></div>
+ </div>
+
+ <!-- 기관 · 연락처 -->
+ <div class="view" id="v-agency">
+  <div class="panel"><h3>기관 · 연락처</h3><div class="bd">
+   <table><thead><tr><th>기관</th><th>구분</th><th>지역</th><th>담당자</th><th>직책</th><th>연락처</th><th>메모</th></tr></thead>
+    <tbody><tr><td colspan="7" class="empty">등록된 기관이 없습니다</td></tr></tbody></table></div></div>
+ </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<script>
+(function(){
+ // 집행 데이터 — 국내 사업은 결과가 달라 비워 둔다. 사업을 넣으면 아래 화면이 채워지도록 자리만 둔다.
+ var PROGRAMS = [];
+ var $ = function(s){ return document.querySelector(s); }, $$ = function(s){ return document.querySelectorAll(s); };
+ var SIDO_BY_CODE = {"11":"서울","21":"부산","22":"대구","23":"인천","24":"광주","25":"대전","26":"울산","29":"세종","31":"경기","32":"강원","33":"충북","34":"충남","35":"전북","36":"전남","37":"경북","38":"경남","39":"제주"};
+ var thisYear = new Date().getFullYear();
+ $("#fyTitle").textContent = thisYear + "년 지원금";
+
+ // 탭
+ $$("#tabs button").forEach(function(b){ b.onclick = function(){
+  $$("#tabs button").forEach(function(x){ x.classList.toggle("on", x === b); });
+  $$(".view").forEach(function(v){ v.classList.toggle("on", v.id === "v-" + b.dataset.v); });
+ }; });
+ var EMPTY_TODO = {"마감":"마감이 가까운 사업이 없습니다","승인 대기":"승인을 기다리는 진행 신청이 없습니다","신규 공고":"검토 중인 공고가 없습니다","이번 주":"이번 주 일정이 없습니다"};
+ $$("#todoTabs .chip").forEach(function(c){ c.onclick = function(){
+  $$("#todoTabs .chip").forEach(function(x){ x.classList.toggle("on", x === c); });
+  $("#todoEmpty").textContent = EMPTY_TODO[c.dataset.k];
+ }; });
+
+ // 연도 · 연도별 추이
+ var yrs = [thisYear - 2, thisYear - 1, thisYear];
+ $("#years").innerHTML = yrs.map(function(y, i){ return '<span class="chip' + (i === 2 ? " on" : "") + '">' + y + '</span>'; }).join("");
+ $$("#years .chip").forEach(function(c){ c.onclick = function(){ $$("#years .chip").forEach(function(x){ x.classList.toggle("on", x === c); }); }; });
+ $("#yrBars").innerHTML = yrs.map(function(y){ return '<div><i></i>' + y + '<br><span style="color:var(--mut2)">—</span></div>'; }).join("");
+
+ // 진행 8단계
+ $("#steps").innerHTML = ["공고","신청","선정","계약","행사","증빙","정산","입금"].map(function(s, i){ return '<div>' + (i + 1) + '<b>' + s + '</b>—</div>'; }).join("");
+
+ // 순위표
+ function rank(names){
+  $("#rankBody").innerHTML = names.map(function(n, i){ return '<tr data-n="' + n + '"><td class="d">' + (i + 1) + '</td><td>' + n + '</td><td class="num d">—</td><td class="num d">—</td><td class="num d">—</td><td class="d">사업 없음</td></tr>'; }).join("");
+  $$("#rankBody tr").forEach(function(tr){ tr.onclick = function(){ pick(tr.dataset.n); }; });
+ }
+
+ // 지도 — Pre-Tari 와 같은 규칙: 시도 17 → 시군구, 섬 제외(제주 제외)
+ var W = 520, PAD = 6, R = 6371, ISLAND_KM2 = 150;
+ var ISLAND_COUNTIES = {"37430":1,"23320":1,"36480":1,"36460":1};
+ var prov, muni, cur = null;
+ function dropIslets(f){
+  if (f.geometry.type !== "MultiPolygon") return f;
+  var parts = f.geometry.coordinates.map(function(c){ return { c: c, km2: d3.geoArea({type:"Polygon", coordinates:c}) * R * R }; });
+  var max = Math.max.apply(null, parts.map(function(p){ return p.km2; }));
+  var keep = parts.filter(function(p){ return p.km2 === max || p.km2 >= ISLAND_KM2 || f.properties.code.indexOf("39") === 0; });
+  return { type:"Feature", properties:f.properties, geometry:{ type:"MultiPolygon", coordinates: keep.map(function(p){ return p.c; }) } };
+ }
+ function draw(features, fitTo){
+  var proj = d3.geoMercator().fitWidth(W - PAD * 2, fitTo);
+  var path = d3.geoPath(proj);
+  var b = path.bounds(fitTo), H = Math.ceil(b[1][1] - b[0][1]) + PAD * 2;
+  proj.translate([proj.translate()[0] + PAD, proj.translate()[1] + PAD - b[0][1]]);
+  var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%">';
+  features.forEach(function(f){
+   var d = path(f); if (!d) return;
+   var nm = f.properties.sidoName || f.properties.name;
+   svg += '<path class="r" d="' + d + '" fill="#F3F4F6" data-code="' + f.properties.code + '" data-n="' + nm + '"><title>' + nm + ' · 사업 없음</title></path>';
+  });
+  if (!cur) features.forEach(function(f){
+   var c = path.centroid(f); if (!isFinite(c[0])) return;
+   svg += '<text x="' + c[0] + '" y="' + c[1] + '" font-size="10" text-anchor="middle" fill="#6B7280" pointer-events="none">' + f.properties.sidoName + '</text>';
+  });
+  $("#map").innerHTML = svg + '</svg>';
+  $$("#map path.r").forEach(function(p){ p.onclick = function(){ pick(p.dataset.n, p.dataset.code); }; });
+ }
+ function national(){
+  cur = null;
+  var fs = prov.map(dropIslets);
+  draw(fs, { type:"Feature", geometry:{ type:"MultiPoint", coordinates:[[126.05,33.15],[129.6,38.62]] } });
+  $("#mapTitle").textContent = "전국"; $("#mapBack").style.display = "none"; $("#rankTitle").textContent = "시도 순위";
+  rank(prov.map(function(f){ return f.properties.sidoName; }));
+ }
+ function sido(code, name){
+  cur = code;
+  var fs = muni.filter(function(f){ return f.properties.code.slice(0,2) === code && !ISLAND_COUNTIES[f.properties.code]; }).map(dropIslets);
+  // 일반시의 구는 시로 묶는다(포항시 남구 · 북구 → 포항시)
+  var byName = {};
+  fs.forEach(function(f){ var n = f.properties.name.replace(/^(.+시).+구$/, "$1"); (byName[n] = byName[n] || []).push(f); });
+  var merged = Object.keys(byName).map(function(n){
+   var g = byName[n]; if (g.length === 1) { g[0].properties = { code:g[0].properties.code, name:n }; return g[0]; }
+   var polys = []; g.forEach(function(f){ if (f.geometry.type === "Polygon") polys.push(f.geometry.coordinates); else polys = polys.concat(f.geometry.coordinates); });
+   return { type:"Feature", properties:{ code:g[0].properties.code, name:n }, geometry:{ type:"MultiPolygon", coordinates:polys } };
+  });
+  draw(merged, { type:"FeatureCollection", features: merged });
+  $("#mapTitle").textContent = name; $("#mapBack").style.display = ""; $("#rankTitle").textContent = name + " 시군구 순위";
+  rank(merged.map(function(f){ return f.properties.name; }).sort());
+ }
+ function pick(name, code){
+  $("#sideTitle").textContent = name + " — 등록된 사업 없음";
+  if (!cur) { var p = prov.find(function(f){ return f.properties.sidoName === name; }); if (p) sido(p.properties.code, name); }
+ }
+ $("#mapBack").onclick = national;
+ Promise.all([fetch("provinces.json").then(function(r){ return r.json(); }), fetch("municipalities.json").then(function(r){ return r.json(); })]).then(function(t){
+  prov = topojson.feature(t[0], t[0].objects[Object.keys(t[0].objects)[0]]).features;
+  prov.forEach(function(f){ f.properties.sidoName = SIDO_BY_CODE[f.properties.code] || f.properties.name; });
+  prov.sort(function(a, b){ return a.properties.code.localeCompare(b.properties.code); });
+  muni = topojson.feature(t[1], t[1].objects[Object.keys(t[1].objects)[0]]).features;
+  national();
+ }).catch(function(e){ $("#map").innerHTML = '<div class="empty">지도를 불러오지 못했습니다 (' + e.message + ')</div>'; });
+})();
+</script>
+</body>
+</html>
