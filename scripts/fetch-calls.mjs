@@ -1,0 +1,129 @@
+// 기업마당 접수 중 지원사업 · 행사 → support/calls.json
+// GitHub Actions(.github/workflows/support-calls.yml)가 하루 여러 번 돌려 커밋한다. 의존성 없음(Node 20 fetch).
+// 지역 · 적합도는 규칙으로만 정한다(AI 없음). 공개 공고만 다루고 내부 집행 정보는 넣지 않는다.
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const OUT = path.join(ROOT, "support", "calls.json");
+const UA = "Mozilla/5.0 (compatible; wooltari-ops support-calls)";
+const PAGES = Number(process.env.PAGES || 20);
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+const SIDO = ["서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"];
+const SIDO_FULL = [
+  ["서울특별시", "서울"], ["부산광역시", "부산"], ["대구광역시", "대구"], ["인천광역시", "인천"], ["광주광역시", "광주"], ["대전광역시", "대전"],
+  ["울산광역시", "울산"], ["세종특별자치시", "세종"], ["경기도", "경기"], ["강원특별자치도", "강원"], ["강원도", "강원"], ["충청북도", "충북"],
+  ["충청남도", "충남"], ["전북특별자치도", "전북"], ["전라북도", "전북"], ["전라남도", "전남"], ["경상북도", "경북"], ["경상남도", "경남"],
+  ["제주특별자치도", "제주"], ["제주도", "제주"],
+];
+const SIDO_CODE = { "11": "서울", "21": "부산", "22": "대구", "23": "인천", "24": "광주", "25": "대전", "26": "울산", "29": "세종", "31": "경기", "32": "강원", "33": "충북", "34": "충남", "35": "전북", "36": "전남", "37": "경북", "38": "경남", "39": "제주" };
+
+// 시군구 이름(지도와 같은 이름, 일반시의 구는 시로) → 시도
+const topo = JSON.parse(fs.readFileSync(path.join(ROOT, "support", "municipalities.json"), "utf8"));
+const MUNI = [];
+for (const g of topo.objects[Object.keys(topo.objects)[0]].geometries) {
+  const sido = SIDO_CODE[g.properties.code.slice(0, 2)];
+  const name = g.properties.name.replace(/^(.+시).+구$/, "$1");
+  if (sido && !MUNI.some((m) => m.sido === sido && m.name === name)) MUNI.push({ sido, name });
+}
+
+const stripTags = (s) => String(s ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, " ").trim();
+const iso = (s) => { const m = String(s ?? "").match(/(20\d{2})[.\-/]\s?(\d{1,2})[.\-/]\s?(\d{1,2})/); return m ? `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` : null; };
+const dates = (s) => { const all = [...String(s ?? "").matchAll(/20\d{2}[.\-/]\s?\d{1,2}[.\-/]\s?\d{1,2}/g)].map((m) => iso(m[0])); return { start: all[0] ?? null, end: all[1] ?? all[0] ?? null }; };
+
+// ── 적합도 규칙(국내 · 수출 판로가 필요한 식품 제조사 기준) ──
+const NOISE = /채용|공무직|기간제|직원\s*모집|인사발령|입찰|낙찰|개찰|매각|공매|임대|토지|건축|시험\s*(시행|합격)|합격자|면접|선정\s*결과|결과\s*(공고|발표|안내)|심사\s*결과|최종\s*선정|취소\s*공고|교육생|수강생|장학|주택|출산|양육/;
+const FOOD = /식품|농식품|농산|수산|축산|가공|김치|장류|전통주|주류|음료|간편식|HMR|K-?푸드|케이푸드|먹거리|로컬푸드|6차\s*산업|농수산|농어업|어업|임산물|특산/;
+const MARKET = /판로|유통|입점|박람회|전시회|판촉|마케팅|홍보|바이어|상담회|수출|해외|온라인\s*(몰|쇼핑|판매|입점)|라이브\s*커머스|홈쇼핑|팝업|바우처|브랜드|디자인|포장|패키지|인증|HACCP|물류/;
+const NONFOOD = /의료기기|반도체|ICT|SW|소프트웨어|모빌리티|자동차|조선|기계|소재|부품|에너지|원전|방산|게임|콘텐츠|웹툰|섬유|의류|화장품|뷰티|바이오(?!.*식품)/i;
+
+function fitOf(text, field) {
+  if (NOISE.test(text)) return null;
+  const food = FOOD.test(text), market = MARKET.test(text) || /내수|수출/.test(field ?? "");
+  if (NONFOOD.test(text) && !food) return null;
+  if (food && market) return "상";
+  if (market || food) return "중";
+  if (/경영|기타/.test(field ?? "")) return "하";
+  return null;
+}
+
+function regionOf(title, agency) {
+  let sido = null;
+  const pre = title.match(/^\s*[\[【(<]\s*([가-힣]{2,4})\s*[\]】)>]/);
+  if (pre) sido = SIDO.find((s) => pre[1].startsWith(s)) ?? SIDO_FULL.find(([f]) => f.startsWith(pre[1]))?.[1] ?? null;
+  const hay = `${title} ${agency ?? ""}`;
+  if (!sido) for (const [full, s] of SIDO_FULL) if (hay.includes(full)) { sido = s; break; }
+  if (!sido) for (const s of SIDO) if (new RegExp(`(^|[^가-힣])${s}(테크노파크|TP|경제진흥원|경제통상진흥원|창조경제혁신센터|도|시)?([^가-힣]|$)`).test(agency ?? "")) { sido = s; break; }
+  let sigungu = null;
+  const cands = MUNI.filter((m) => (!sido || m.sido === sido) && m.name.length >= 3 && hay.includes(m.name));
+  if (cands.length === 1 || (cands.length > 1 && new Set(cands.map((c) => c.sido)).size === 1)) { sigungu = cands[0].name; sido = sido ?? cands[0].sido; }
+  return { sido, sigungu };
+}
+
+async function get(url) {
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(url, { headers: { "User-Agent": UA, "Accept-Language": "ko" } });
+      if (r.ok) return await r.text();
+    } catch {}
+    await sleep(1500);
+  }
+  throw new Error("fetch failed " + url);
+}
+
+const calls = new Map();
+// 지원사업 목록 — 칸: 번호 · 분야 · 사업명 · 신청기간 · 소관부처 · 수행기관 · 등록일 · 조회수
+for (let p = 1; p <= PAGES; p++) {
+  const html = await get(`https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do?schEndAt=N&cpage=${p}`);
+  const rows = html.match(/<tr>[\s\S]*?<\/tr>/gi) ?? [];
+  let n = 0;
+  for (const tr of rows) {
+    const id = tr.match(/pblancId=(PBLN_\d+)/)?.[1];
+    if (!id || calls.has(id)) continue;
+    const tds = (tr.match(/<td[^>]*>[\s\S]*?<\/td>/gi) ?? []).map(stripTags);
+    const title = stripTags(tr.match(/<a[^>]*>([\s\S]*?)<\/a>/i)?.[1] ?? "");
+    if (!title) continue;
+    n++;
+    const field = tds[1] ?? "";
+    const agency = [tds[4], tds[5]].filter((x) => x && x !== "-").join(" / ");
+    const fit = fitOf(`${title} ${agency}`, field);
+    if (!fit) continue;
+    const d = dates(tds[3]);
+    calls.set(id, { id, kind: "공고", title, field, agency, start: d.start, end: d.end, period: tds[3] ?? "", posted: iso(tds[6]), url: `https://www.bizinfo.go.kr/web/lay1/bbs/S1T122C128/AS/74/view.do?pblancId=${id}`, fit, ...regionOf(title, agency) });
+  }
+  if (!n) break;
+  await sleep(700);
+}
+// 행사 목록 — 박람회 · 설명회 · 상담회
+for (let p = 1; p <= 5; p++) {
+  const html = await get(`https://www.bizinfo.go.kr/sie/siea/selectSIEA430View.do?cpage=${p}`);
+  const rows = html.match(/<tr>[\s\S]*?<\/tr>/gi) ?? [];
+  let n = 0;
+  for (const tr of rows) {
+    const id = tr.match(/eventInfoId=(EVEN_\d+)/)?.[1];
+    if (!id || calls.has(id)) continue;
+    const title = stripTags(tr.match(/<a[^>]*>([\s\S]*?)<\/a>/i)?.[1] ?? "");
+    if (!title) continue;
+    n++;
+    const text = stripTags(tr);
+    const fit = fitOf(text, "");
+    if (!fit) continue;
+    const d = dates(text.replace(title, " "));
+    calls.set(id, { id, kind: "행사", title, field: "행사", agency: "", start: d.start, end: d.end, period: "", posted: null, url: `https://www.bizinfo.go.kr/sie/siea/selectSIEA430Detail.do?eventInfoId=${id}`, fit, ...regionOf(title, "") });
+  }
+  if (!n) break;
+  await sleep(700);
+}
+
+const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+const list = [...calls.values()].filter((c) => !c.end || c.end >= today);
+const prev = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, "utf8")) : null;
+const prevIds = new Set((prev?.calls ?? []).map((c) => c.id));
+const weekAgo = new Date(Date.now() + 9 * 3600e3 - 7 * 864e5).toISOString().slice(0, 10);
+for (const c of list) c.isNew = (c.posted && c.posted >= weekAgo) || (prev ? !prevIds.has(c.id) : false);
+const same = prev && JSON.stringify(prev.calls) === JSON.stringify(list);
+const out = { updatedAt: same ? prev.updatedAt : new Date().toISOString(), source: "기업마당(bizinfo.go.kr) 접수 중 지원사업 · 행사", count: list.length, calls: list };
+fs.writeFileSync(OUT, JSON.stringify(out, null, 0));
+console.log(`${list.length} calls (상 ${list.filter((c) => c.fit === "상").length} · 중 ${list.filter((c) => c.fit === "중").length} · 하 ${list.filter((c) => c.fit === "하").length}), 지역 있음 ${list.filter((c) => c.sido).length}, 시군구 ${list.filter((c) => c.sigungu).length}${same ? " — 변경 없음" : ""}`);
