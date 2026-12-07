@@ -12,18 +12,24 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: node scripts/fetch-calls.mjs
+      - name: sdk
+        run: npm i --no-save @anthropic-ai/sdk
+      - name: fetch
+        run: node scripts/fetch-calls.mjs
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       - name: commit
         run: |
-          if git diff --quiet support/calls.json; then echo "변경 없음"; exit 0; fi
+          if [ -z "$(git status --porcelain -- support/calls.json support/plans.json)" ]; then echo "변경 없음"; exit 0; fi
           git config user.name "support-calls-bot"
           git config user.email "support-calls-bot@users.noreply.github.com"
           git add support/calls.json
+          [ -f support/plans.json ] && git add support/plans.json
           git commit -m "지원사업 공고 갱신 $(TZ=Asia/Seoul date +'%m/%d %H:%M')"
           git push
